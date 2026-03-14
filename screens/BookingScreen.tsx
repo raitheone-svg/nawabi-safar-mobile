@@ -9,15 +9,23 @@ import {
   ActivityIndicator,
   Alert,
   Switch,
+  Platform,
+  Dimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { bookingApi } from '../api/client';
+import LocationPicker from '../components/LocationPicker';
+
+const { width } = Dimensions.get('window');
 
 export default function BookingScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const [loading, setLoading] = useState(false);
   const [isRoundTrip, setIsRoundTrip] = useState(false);
+  
+  // Ensure carName is a string, not array
+  const carName = Array.isArray(params.carName) ? params.carName[0] : (params.carName || '');
   
   const [formData, setFormData] = useState({
     customerName: '',
@@ -27,7 +35,7 @@ export default function BookingScreen() {
     dropLocation: '',
     pickupDate: '',
     pickupTime: '',
-    carSelected: params.carName || '',
+    carSelected: carName,
     tripType: 'oneway',
     message: '',
   });
@@ -137,20 +145,20 @@ export default function BookingScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Travel Details</Text>
           
-          <TextInput
-            style={styles.input}
-            placeholder="Pickup Location *"
+          <LocationPicker
+            label="Pickup Location *"
+            placeholder="Select pickup location"
             value={formData.pickupLocation}
-            onChangeText={(text) => setFormData({ ...formData, pickupLocation: text })}
-            editable={!loading}
+            onChange={(location) => setFormData({ ...formData, pickupLocation: location })}
+            disabled={loading}
           />
           
-          <TextInput
-            style={styles.input}
-            placeholder="Drop Location *"
+          <LocationPicker
+            label="Drop Location *"
+            placeholder="Select drop location"
             value={formData.dropLocation}
-            onChangeText={(text) => setFormData({ ...formData, dropLocation: text })}
-            editable={!loading}
+            onChange={(location) => setFormData({ ...formData, dropLocation: location })}
+            disabled={loading}
           />
           
           <TextInput
@@ -172,7 +180,7 @@ export default function BookingScreen() {
           <TextInput
             style={styles.input}
             placeholder="Car Model"
-            value={formData.carSelected}
+            value={String(formData.carSelected)}
             editable={false}
             placeholderTextColor="#999"
           />
@@ -227,9 +235,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#003d82',
     padding: 20,
     paddingTop: 16,
+    paddingBottom: 24,
   },
   headerTitle: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#ffc107',
     marginBottom: 4,
@@ -240,15 +249,16 @@ const styles = StyleSheet.create({
   },
   form: {
     padding: 16,
+    paddingBottom: 30,
   },
   section: {
-    marginBottom: 20,
+    marginBottom: 24,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
     color: '#003d82',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   label: {
     fontSize: 14,
@@ -259,14 +269,19 @@ const styles = StyleSheet.create({
   tripTypeContainer: {
     flexDirection: 'row',
     gap: 12,
+    marginBottom: 8,
   },
   tripBtn: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 8,
     borderWidth: 2,
     borderColor: '#ddd',
     alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    minHeight: 48,
   },
   tripBtnActive: {
     backgroundColor: '#003d82',
@@ -275,24 +290,29 @@ const styles = StyleSheet.create({
   tripBtnText: {
     color: '#666',
     fontWeight: '600',
+    fontSize: 14,
   },
   tripBtnTextActive: {
     color: '#fff',
     fontWeight: '600',
+    fontSize: 14,
   },
   input: {
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 8,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
     marginBottom: 12,
     fontSize: 14,
     color: '#333',
+    backgroundColor: '#fff',
+    minHeight: 48,
   },
   messageInput: {
     height: 100,
     paddingVertical: 12,
+    textAlignVertical: 'top',
   },
   submitBtn: {
     backgroundColor: '#003d82',
@@ -300,6 +320,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     marginBottom: 12,
+    minHeight: 50,
+    justifyContent: 'center',
   },
   submitBtnDisabled: {
     opacity: 0.6,
@@ -316,6 +338,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#003d82',
     marginBottom: 20,
+    minHeight: 48,
+    justifyContent: 'center',
   },
   cancelBtnText: {
     color: '#003d82',

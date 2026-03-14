@@ -1,0 +1,27 @@
+{
+  "build": {
+    "production": {
+      "channel": "production",
+      "distribution": "store",
+      "credentialsSource": "remote",
+      "android": {
+        "buildType": "apk",
+        "release": true
+      }
+    },
+    "preview": {
+      "channel": "preview",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccount": "@nawabi-safar-mobile/google-play-credentials.json"
+      }
+    }
+  }
+}
